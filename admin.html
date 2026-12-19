@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PM WRITES | Admin Panel</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101018;color:white;
+ font-family:Arial,sans-serif;padding:20px;
+}
+.container{max-width:650px;margin:auto}
+header{text-align:center;padding:25px}
+h1{color:#d4a5ff}
+.card{
+ background:#1c1c29;padding:20px;
+ border-radius:15px;margin-bottom:20px;
+}
+input,textarea{
+ width:100%;padding:14px;margin:9px 0;
+ border:1px solid #444;border-radius:9px;
+ background:#101018;color:white;font-size:16px;
+}
+textarea{min-height:120px;resize:vertical}
+button{
+ padding:12px 18px;border:0;border-radius:8px;
+ cursor:pointer;font-size:15px;margin:5px;
+}
+.primary{background:#b77aff;color:#111}
+.danger{background:#e74c3c;color:white}
+.secondary{background:#333;color:white}
+.hidden{display:none}
+.item{
+ background:#292938;padding:15px;
+ margin:12px 0;border-radius:10px;
+ overflow-wrap:anywhere;
+}
+.item h3{color:#d4a5ff}
+#message{color:#ffd27d}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+<h1>PM WRITES</h1>
+<p>Gujarati Shayari Admin Panel</p>
+</header>
+
+<div class="card" id="loginBox">
+<h2>Admin Login</h2>
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button class="primary" onclick="login()">Login</button>
+<p id="loginMessage"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+
+<div class="card">
+<h2>Dashboard</h2>
+<p>Welcome to PM WRITES Admin</p>
+<button class="danger" onclick="logout()">Logout</button>
+</div>
+
+<div class="card">
+<h2 id="formTitle">Add New Shayari</h2>
+
+<input id="title" placeholder="Shayari Title">
+
+<textarea id="content"
+placeholder="અહીં તમારી શાયરી લખો..."></textarea>
+
+<button class="primary" onclick="saveShayari()">
+Save Shayari
+</button>
+
+<button class="secondary" id="cancelEdit"
+onclick="resetForm()" style="display:none">
+Cancel Edit
+</button>
+
+<p id="message"></p>
+</div>
+
+<div class="card">
+<h2>All Shayari</h2>
+<div id="shayariList">Loading...</div>
+</div>
+
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+ apiKey: "AIzaSyAozF25twfexwEf5xTOrx6XwzP_iVCS5dY",
+ authDomain: "pmwriites.firebaseapp.com",
+ projectId: "pmwriites",
+ storageBucket: "pmwriites.firebasestorage.app",
+ messagingSenderId: "300147260463",
+ appId: "1:300147260463:web:42debdfbfd19f989e6dada",
+ measurementId: "G-242E804Z8Z"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const ADMIN_UID = "qoc6pFGIp4YZQi9OlByF1MahAzn1";
+
+let editingId = null;
+let unsubscribe = null;
+
+function login(){
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ auth.signInWithEmailAndPassword(email,password)
+ .catch(error=>{
+ document.getElementById("loginMessage").textContent=error.message;
+ });
+}
+
+function logout(){
+ auth.signOut();
+}
+
+auth.onAuthStateChanged(user=>{
+ const loginBox=document.getElementById("loginBox");
+ const dashboard=document.getElementById("dashboard");
+
+ if(user && user.uid===ADMIN_UID){
+ loginBox.classList.add("hidden");
+ dashboard.classList.remove("hidden");
+ loadShayari();
+ }else{
+ if(unsubscribe) unsubscribe();
+ loginBox.classList.remove("hidden");
+ dashboard.classList.add("hidden");
+
+ if(user){
+ auth.signOut();
+ document.getElementById("loginMessage").textContent=
+ "Access denied: Admin only.";
+ }
+ }
+});
+
+function saveShayari(){
+ const title=document.getElementById("title").value.trim();
+ const content=document.getElementById("content").value.trim();
+ const message=document.getElementById("message");
+
+ if(!title || !content){
+ message.textContent="બધી વિગતો ભરો.";
+ return;
+ }
+
+ const user=auth.currentUser;
+ if(!user || user.uid!==ADMIN_UID){
+ message.textContent="Unauthorized access";
+ return;
+ }
+
+ const data={
+ title:title,
+ content:content
+ };
+
+ let request;
+
+ if(editingId){
+ request=db.collection("Shayri").doc(editingId).update(data);
+ }else{
+ data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+ request=db.collection("Shayri").add(data);
+ }
+
+ request.then(()=>{
+ message.textContent="Shayari successfully saved!";
+ resetForm();
+ }).catch(error=>{
+ message.textContent=error.message;
+ });
+}
+
+function loadShayari(){
+ if(unsubscribe) unsubscribe();
+
+ unsubscribe=db.collection("Shayri")
+ .orderBy("createdAt","desc")
+ .onSnapshot(snapshot=>{
+ const list=document.getElementById("shayariList");
+ list.innerHTML="";
+
+ if(snapshot.empty){
+ list.textContent="No Shayari Found";
+ return;
+ }
+
+ snapshot.forEach(doc=>{
+ const data=doc.data();
+
+ const item=document.createElement("div");
+ item.className="item";
+
+ const heading=document.createElement("h3");
+ heading.textContent=data.title || "Untitled";
+
+ const content=document.createElement("p");
+ content.style.whiteSpace="pre-wrap";
+ content.textContent=data.content || "";
+
+ const edit=document.createElement("button");
+ edit.className="primary";
+ edit.textContent="Edit";
+ edit.onclick=()=>editShayari(doc.id,data);
+
+ const del=document.createElement("button");
+ del.className="danger";
+ del.textContent="Delete";
+ del.onclick=()=>deleteShayari(doc.id);
+
+ item.append(heading,content,edit,del);
+ list.appendChild(item);
+ });
+
+ },error=>{
+ document.getElementById("shayariList").textContent=error.message;
+ });
+}
+
+function editShayari(id,data){
+ editingId=id;
+ document.getElementById("title").value=data.title || "";
+ document.getElementById("content").value=data.content || "";
+ document.getElementById("formTitle").textContent="Edit Shayari";
+ document.getElementById("cancelEdit").style.display="inline-block";
+ window.scrollTo(0,0);
+}
+
+function deleteShayari(id){
+ if(!confirm("Delete this Shayari?")) return;
+
+ db.collection("Shayri").doc(id).delete()
+ .then(()=>{
+ document.getElementById("message").textContent="Deleted successfully!";
+ })
+ .catch(error=>{
+ document.getElementById("message").textContent=error.message;
+ });
+}
+
+function resetForm(){
+ editingId=null;
+ document.getElementById("title").value="";
+ document.getElementById("content").value="";
+ document.getElementById("formTitle").textContent="Add New Shayari";
+ document.getElementById("cancelEdit").style.display="none";
+}
+</script>
+</body>
+</html>
