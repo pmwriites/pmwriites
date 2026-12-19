@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PM WRIITES | Gujarati Shayari</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #101018;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 25px 18px;
+  text-align: center;
+  background: #191925;
+  border-bottom: 1px solid #393044;
+}
+
+.logo {
+  font-size: 32px;
+  font-weight: bold;
+  color: #d9a8ff;
+}
+
+header p {
+  color: #aaa;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding: 17px;
+  flex-wrap: wrap;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+}
+
+.hero {
+  text-align: center;
+  padding: 65px 15px;
+}
+
+.hero h1 {
+  font-size: 38px;
+  color: #e3b5ff;
+}
+
+.hero p {
+  color: #bbb;
+  line-height: 1.7;
+}
+
+.section {
+  padding: 20px;
+  max-width: 750px;
+  margin: auto;
+}
+
+.section h2 {
+  color: #e3b5ff;
+  text-align: center;
+}
+
+.card {
+  background: #1d1b29;
+  border: 1px solid #453653;
+  border-radius: 15px;
+  padding: 25px;
+  margin: 20px 0;
+  text-align: center;
+}
+
+.card h3 {
+  color: #e3b5ff;
+}
+
+.card p {
+  font-size: 19px;
+  line-height: 2;
+}
+
+button {
+  background: #c58aff;
+  color: #171020;
+  border: 0;
+  border-radius: 20px;
+  padding: 10px 22px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #999;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">PM WRIITES</div>
+  <p>શબ્દો જે દિલને સ્પર્શી જાય...</p>
+</header>
+
+<nav>
+  <a href="#home">Home</a>
+  <a href="#shayari">Shayari</a>
+  <a href="#about">About</a>
+</nav>
+
+<section class="hero" id="home">
+  <h1>Welcome to PM WRIITES</h1>
+  <p>કેટલીક લાગણીઓ શબ્દોમાં જ વ્યક્ત થાય છે...</p>
+  <a href="#shayari">
+    <button>Read Shayari</button>
+  </a>
+</section>
+
+<section class="section" id="shayari">
+
+  <h2>મારી શાયરી ❤️</h2>
+
+  <div class="card">
+    <h3>મારી પહેલી શાયરી</h3>
+    <p>અહીં શાયરી લખાશે...</p>
+    <button onclick="copyText(this)">
+      Copy Shayari
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>અધૂરી લાગણીઓ</h3>
+    <p>
+      કેટલીક વાતો અધૂરી રહી જાય છે,<br>
+      અને એ જ વાતો યાદ બની જાય છે...
+    </p>
+    <button onclick="copyText(this)">
+      Copy Shayari
+    </button>
+  </div>
+
+</section>
+
+<section class="section" id="about">
+  <h2>About PM WRIITES</h2>
+
+  <p style="text-align:center;color:#bbb;line-height:2">
+    ગુજરાતી શાયરીની એક અનોખી સફર.<br>
+    શબ્દો દ્વારા લાગણીઓ વ્યક્ત કરવાનો એક પ્રયાસ.
+  </p>
+</section>
+
+<footer>
+  © 2026 PM WRIITES | All Rights Reserved
+</footer>
+
+<script>
+function copyText(btn) {
+  const text = btn.parentElement.querySelector("p").innerText;
+
+  navigator.clipboard.writeText(text).then(() => {
+    btn.innerText = "Copied!";
+
+    setTimeout(() => {
+      btn.innerText = "Copy Shayari";
+    }, 1500);
+  });
+}
+</script>
+
+</body>
+</html>
